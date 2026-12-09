@@ -119,7 +119,7 @@
     <div class="card"><div class="label">Rata-rata Harian</div><div class="value" id="sAvg">Rp 0</div></div>
     <div class="card"><div class="label">Hari Terisi</div><div class="value" id="sHari">0</div></div>
     <div class="card"><div class="label">Total COGS</div><div class="value" id="sCogs">Rp 0</div></div>
-    <div class="card"><div class="label">Total Expend</div><div class="value" id="sExpend">Rp 0</div></div>
+    <div class="card"><div class="label">Expend (% Omset)</div><div class="value" id="sExpend">0%</div></div>
     <div class="card"><div class="label">Laba Kotor</div><div class="value" id="sLabaKotor">Rp 0</div></div>
     <div class="card"><div class="label">Bonus Karyawan</div><div class="value" id="sBonus">Rp 0</div></div>
     <div class="card green"><div class="label">Laba Bersih</div><div class="value" id="sLabaBersih">Rp 0</div></div>
@@ -221,6 +221,7 @@ function recalc() {
   });
 
   const avg = daysFilled > 0 ? omset / daysFilled : 0;
+  const expendPct = omset > 0 ? (expend / omset) * 100 : 0;
   const labaKotor = omset - cogs - expend;
   const bonus = labaKotor * (bonusPct / 100);
   const labaBersih = labaKotor - fixed - bonus;
@@ -229,7 +230,7 @@ function recalc() {
   document.getElementById('sAvg').textContent = rp(avg);
   document.getElementById('sHari').textContent = daysFilled;
   document.getElementById('sCogs').textContent = rp(cogs);
-  document.getElementById('sExpend').textContent = rp(expend);
+  document.getElementById('sExpend').textContent = expendPct.toFixed(2) + '% (' + rp(expend) + ')';
   document.getElementById('sLabaKotor').textContent = rp(labaKotor);
   document.getElementById('sBonus').textContent = rp(bonus);
   document.getElementById('sLabaBersih').textContent = rp(labaBersih);
@@ -279,7 +280,9 @@ document.getElementById('btnExport').addEventListener('click', function () {
   const pct = currentData.bonusPercent || 0;
   const labaKotor = omset - cogs - expend;
   const bonus = labaKotor * (pct / 100);
+  const expendPct = omset > 0 ? (expend / omset) * 100 : 0;
   csv += '\nTotal,' + omset + ',' + cogs + ',' + expend + ',\n';
+  csv += 'Expend %,' + expendPct.toFixed(2) + '%,,,\n';
   csv += 'Biaya Tetap,' + fixed + ',,,\n';
   csv += 'Bonus %,' + pct + ',,,\n';
   csv += 'Laba Kotor,' + labaKotor + ',,,\n';
